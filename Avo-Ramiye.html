@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Avo Ramiye</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: radial-gradient(circle, #ffcc00, #ff5722);
+  text-align: center;
+  color: #fff;
+}
+
+h1 {
+  margin-top: 20px;
+  font-size: 32px;
+}
+
+.wheel-wrapper {
+  position: relative;
+  width: 320px;
+  height: 320px;
+  margin: 60px auto;
+}
+
+#wheel {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  border: 10px solid #fff;
+}
+
+.pointer {
+  position: absolute;
+  top: -26px;
+  left: 50%;
+  transform: translateX(-50%) rotate(180deg);
+  width: 0;
+  height: 0;
+  border-left: 14px solid transparent;
+  border-right: 14px solid transparent;
+  border-bottom: 26px solid red;
+}
+
+button {
+  padding: 15px 35px;
+  font-size: 18px;
+  border: none;
+  border-radius: 40px;
+  cursor: pointer;
+  background: #2ecc71;
+  font-weight: bold;
+}
+
+#result {
+  margin-top: 20px;
+  font-size: 26px;
+  font-weight: bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🎡 Avo Ramiye 🎉</h1>
+
+<div class="wheel-wrapper">
+  <div class="pointer"></div>
+  <canvas id="wheel" width="320" height="320"></canvas>
+</div>
+
+<button id="spinBtn">SPIN</button>
+
+<div id="result"></div>
+
+<script>
+const prizes = [
+  "🎡 Free Spin",
+  "🎯 1 Free Game",
+  "🙂 Better Luck",
+  "💰 50% Off",
+  "🥧 Bonanza Prize",
+  "🙂 Better Luck"
+];
+
+const colors = [
+  "#ff9800",
+  "#f44336",
+  "#90a4ae",
+  "#3f51b5",
+  "#9c27b0",
+  "#90a4ae"
+];
+
+const canvas = document.getElementById("wheel");
+const ctx = canvas.getContext("2d");
+const spinBtn = document.getElementById("spinBtn");
+const resultBox = document.getElementById("result");
+
+const center = canvas.width / 2;
+const total = prizes.length;
+const arc = (2 * Math.PI) / total;
+
+let spinCount = 0;
+let spinning = false;
+
+/* DRAW WHEEL */
+function drawWheel() {
+  let startAngle = -Math.PI / 2;
+  for (let i = 0; i < total; i++) {
+    const endAngle = startAngle + arc;
+
+    ctx.beginPath();
+    ctx.moveTo(center, center);
+    ctx.arc(center, center, center, startAngle, endAngle);
+    ctx.fillStyle = colors[i];
+    ctx.fill();
+
+    ctx.save();
+    ctx.translate(center, center);
+    ctx.rotate(startAngle + arc / 2);
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#fff";
+    ctx.font = "bold 16px Arial";
+    ctx.fillText(prizes[i], center - 15, 6);
+    ctx.restore();
+
+    startAngle = endAngle;
+  }
+}
+drawWheel();
+
+/* SPIN LOGIC */
+spinBtn.onclick = () => {
+  if (spinning) return;
+  spinning = true;
+  resultBox.innerHTML = "";
+  spinCount++;
+
+  let selectedIndex;
+
+  // 🎯 PRIZE RULES
+  if (spinCount === 15) {
+    selectedIndex = prizes.indexOf("🥧 Bonanza Prize");
+  } else if (spinCount === 8) {
+    selectedIndex = prizes.indexOf("🎯 1 Free Game");
+  } else if (spinCount === 5) {
+    selectedIndex = prizes.indexOf("🎡 Free Spin");
+  } else if (spinCount % 4 === 0) {
+    selectedIndex = prizes.indexOf("🙂 Better Luck");
+  } else {
+    // RANDOM but exclude forced prizes
+    const excludeIndices = [
+      prizes.indexOf("🥧 Bonanza Prize"),
+      prizes.indexOf("🎯 1 Free Game"),
+      prizes.indexOf("🎡 Free Spin")
+    ];
+    const possible = prizes.map((_, i) => i).filter(i => !excludeIndices.includes(i));
+    selectedIndex = possible[Math.floor(Math.random() * possible.length)];
+  }
+
+  const degreesPerSlice = 360 / total;
+  const finalRotation =
+    360 * 6 +
+    (360 - (selectedIndex * degreesPerSlice + degreesPerSlice / 2));
+
+  // 🔥 FORCE RESET FOR EVERY SPIN
+  canvas.style.transition = "none";
+  canvas.style.transform = "rotate(0deg)";
+  canvas.offsetHeight; // force reflow
+
+  canvas.style.transition = "transform 5s cubic-bezier(0.33, 1, 0.68, 1)";
+  canvas.style.transform = `rotate(${finalRotation}deg)`;
+
+  setTimeout(() => {
+    resultBox.innerHTML = `${prizes[selectedIndex]}`;
+    spinning = false;
+  }, 5000);
+};
+</script>
+
+</body>
+</html>
